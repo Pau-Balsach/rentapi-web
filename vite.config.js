@@ -14,6 +14,12 @@ export default defineConfig(({ mode }) => {
           rewrite: (path) => path.replace(/^\/api\/stats/, '/api/v1/stats'),
           headers: { 'x-api-key': env.RENTAPI_KEY },
         },
+        '/api/web': {
+          target: 'https://rentapi-b6gc.onrender.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api\/web/, '/api/v1/web'),
+          headers: { 'x-api-key': env.RENTAPI_KEY },
+        },
         '/api/geo': {
           target: 'https://rentapi-b6gc.onrender.com',
           changeOrigin: true,

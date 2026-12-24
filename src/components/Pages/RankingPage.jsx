@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import useCiudadesStore from "../../store/useCiudadesStore";
 
 const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 horas
 
@@ -80,29 +81,47 @@ function Pagination({ page, totalPages, onChange }) {
 
 export default function RankingPage() {
   const [tipo, setTipo] = useState("ciudad");
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [barrios, setBarrios] = useState([]);
+  const [loadingRanking, setLoadingRanking] = useState(false);
+  const [errorRanking, setErrorRanking] = useState(null);
   const [sortKey, setSortKey] = useState("precioMedioMes");
   const [sortDir, setSortDir] = useState("asc");
   const [page, setPage] = useState(1);
+  const { ciudades, cargando, error: errorCiudades } = useCiudadesStore();
+
+  // El ranking de ciudades sale del store; solo los barrios piden datos aquí
+  const esCiudad = tipo === "ciudad";
+  const data = esCiudad
+    ? ciudades.map((c) => ({
+        zona: c.nombre,
+        precioMedioMes: c.precioMedio,
+        precioMedioM2: c.precioMedioM2,
+      }))
+    : barrios;
+  const loading = esCiudad ? cargando : loadingRanking;
+  const error = esCiudad ? errorCiudades : errorRanking;
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
     setPage(1);
+    if (tipo !== "barrio") return;
+    setLoadingRanking(true);
+    setErrorRanking(null);
 
-    const cacheKey = `ranking_${tipo}`;
-    const cached = leerCache(cacheKey);
-    if (cached) {
-      const lista = Array.isArray(cached) ? cached : cached.ranking ?? [];
+    const procesar = (json) => {
+      const lista = Array.isArray(json) ? json : json.ranking ?? [];
       const porZona = new Map();
       lista.forEach((item) => {
         const zona = item.zona?.toLowerCase();
         if (!porZona.has(zona)) porZona.set(zona, item);
       });
-      setData(Array.from(porZona.values()));
-      setLoading(false);
+      setBarrios(Array.from(porZona.values()));
+      setLoadingRanking(false);
+    };
+
+    const cacheKey = `ranking_${tipo}`;
+    const cached = leerCache(cacheKey);
+    if (cached) {
+      procesar(cached);
       return;
     }
 
@@ -113,18 +132,11 @@ export default function RankingPage() {
       })
       .then((json) => {
         escribirCache(cacheKey, json);
-        const lista = Array.isArray(json) ? json : json.ranking ?? [];
-        const porZona = new Map();
-        lista.forEach((item) => {
-          const zona = item.zona?.toLowerCase();
-          if (!porZona.has(zona)) porZona.set(zona, item);
-        });
-        setData(Array.from(porZona.values()));
-        setLoading(false);
+        procesar(json);
       })
       .catch((err) => {
-        setError(err.message);
-        setLoading(false);
+        setErrorRanking(err.message);
+        setLoadingRanking(false);
       });
   }, [tipo]);
 

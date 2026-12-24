@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
 import useCiudadesStore from '../../store/useCiudadesStore'
-import coordsData from '../../data/ciudades-coords.json'
 import barriosData from '../../data/barrios-coords.json'
 import CityMarker from './CityMarker'
 import BarrioMarker from './BarrioMarker'
@@ -26,9 +25,6 @@ function escribirCache(key, data) {
 }
 
 const esSlugBasura = (slug) => /^[\d\-]+$/.test(slug) || slug === 's-n'
-
-const slugToNombre = (slug) =>
-  slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 
 const enViewport = (lat, lng, bounds) => {
   if (!bounds) return true
@@ -82,64 +78,16 @@ function MapWatcher({ onZoomChange, onBoundsChange }) {
 }
 
 export default function MapView() {
-  const { ciudades, setCiudades, selectedCiudad, setSelectedCiudad } = useCiudadesStore()
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { ciudades, cargando: loading, error, selectedCiudad, setSelectedCiudad } = useCiudadesStore()
   const [zoom, setZoom] = useState(8)
   const [bounds, setBounds] = useState(null)
   const [barriosTodos, setBarriosTodos] = useState([])
   const [loadingBarrios, setLoadingBarrios] = useState(false)
   const [selectedBarrio, setSelectedBarrio] = useState(null)
 
-  const rankingCiudadesCache = useRef(null)
   const rankingBarriosCache = useRef(null)
   // Flag para evitar cargar barrios más de una vez
   const barriosCargados = useRef(false)
-
-  // ── Carga inicial de ciudades ──────────────────────────────────────────────
-  useEffect(() => {
-    async function cargarDatos() {
-      try {
-        const slugs = Object.keys(coordsData)
-
-        let rankingData = rankingCiudadesCache.current
-          ?? leerCache('ranking_ciudades')
-        if (!rankingData) {
-          const res = await fetch('/api/stats/ranking?tipo=ciudad&limite=400&orden=asc&v=2')
-          if (!res.ok) throw new Error(`Error ${res.status}`)
-          rankingData = await res.json()
-          escribirCache('ranking_ciudades', rankingData)
-        }
-        rankingCiudadesCache.current = rankingData
-
-        const ranking = rankingData.ranking ?? []
-        const precioMap = {}
-        ranking.forEach(item => {
-          if (item.zona) precioMap[item.zona.toLowerCase()] = item.precioMedioMes
-        })
-
-        const ciudadesCompletas = slugs
-          .map(slug => {
-            const nombre = slugToNombre(slug)
-            return {
-              slug,
-              nombre,
-              lat: coordsData[slug].lat,
-              lng: coordsData[slug].lng,
-              precioMedio: precioMap[nombre.toLowerCase()] ?? null
-            }
-          })
-          .filter(c => c.precioMedio !== null)
-
-        setCiudades(ciudadesCompletas)
-      } catch (e) {
-        setError(e.message)
-      } finally {
-        setLoading(false)
-      }
-    }
-    cargarDatos()
-  }, [])
 
   // ── Carga todos los barrios una sola vez cuando se entra en modo barrios ───
   useEffect(() => {
@@ -213,7 +161,7 @@ export default function MapView() {
   const modoBarrios = zoom >= ZOOM_BARRIOS
 
   const ciudadesVisibles = ciudades.filter(c =>
-    enViewport(c.lat, c.lng, bounds)
+    c.lat != null && enViewport(c.lat, c.lng, bounds)
   )
 
   const barriosVisibles = barriosTodos.filter(b =>

@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
+import useCiudadesStore from './store/useCiudadesStore'
 import MapView from './components/Map/MapView'
 import ComparePage from './components/Pages/ComparePage'
 import EvaluarPage from './components/Pages/EvaluarPage'
@@ -35,6 +37,13 @@ function Navbar() {
 }
 
 export default function App() {
+  const cargarCiudades = useCiudadesStore((s) => s.cargarCiudades)
+
+  // Se cargan al entrar, sea cual sea la ruta
+  useEffect(() => {
+    cargarCiudades()
+  }, [cargarCiudades])
+
   return (
     // h-screen con pt-12 hacia que el contenido se saliese de la pantalla.
     // Usando fixed + inset resolvemos el layout sin depender de h-screen heredado.
