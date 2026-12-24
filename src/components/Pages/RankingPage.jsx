@@ -1,21 +1,6 @@
 import { useEffect, useState } from "react";
 import useCiudadesStore from "../../store/useCiudadesStore";
-
-const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 horas
-
-function leerCache(key) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return null
-    const { data, ts } = JSON.parse(raw)
-    if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem(key); return null }
-    return data
-  } catch { return null }
-}
-
-function escribirCache(key, data) {
-  try { localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })) } catch {}
-}
+import { fetchBarriosResumen } from "../../hooks/useBarrios";
 
 const PAGE_SIZE = 10;
 
@@ -91,13 +76,19 @@ export default function RankingPage() {
 
   // El ranking de ciudades sale del store; solo los barrios piden datos aquí
   const esCiudad = tipo === "ciudad";
+  const nombresCiudad = new Map(ciudades.map((c) => [c.slug, c.nombre]));
   const data = esCiudad
     ? ciudades.map((c) => ({
         zona: c.nombre,
         precioMedioMes: c.precioMedio,
         precioMedioM2: c.precioMedioM2,
       }))
-    : barrios;
+    : barrios.map((b) => ({
+        // Hay barrios homónimos en ciudades distintas: se indica la ciudad
+        zona: `${b.nombre} (${nombresCiudad.get(b.ciudadSlug) ?? b.ciudadSlug})`,
+        precioMedioMes: b.precioMedio,
+        precioMedioM2: b.precioMedioM2,
+      }));
   const loading = esCiudad ? cargando : loadingRanking;
   const error = esCiudad ? errorCiudades : errorRanking;
 
@@ -107,37 +98,10 @@ export default function RankingPage() {
     setLoadingRanking(true);
     setErrorRanking(null);
 
-    const procesar = (json) => {
-      const lista = Array.isArray(json) ? json : json.ranking ?? [];
-      const porZona = new Map();
-      lista.forEach((item) => {
-        const zona = item.zona?.toLowerCase();
-        if (!porZona.has(zona)) porZona.set(zona, item);
-      });
-      setBarrios(Array.from(porZona.values()));
-      setLoadingRanking(false);
-    };
-
-    const cacheKey = `ranking_${tipo}`;
-    const cached = leerCache(cacheKey);
-    if (cached) {
-      procesar(cached);
-      return;
-    }
-
-    fetch(`/api/stats/ranking?tipo=${tipo}&limite=400&orden=asc&v=2`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Error ${r.status}`);
-        return r.json();
-      })
-      .then((json) => {
-        escribirCache(cacheKey, json);
-        procesar(json);
-      })
-      .catch((err) => {
-        setErrorRanking(err.message);
-        setLoadingRanking(false);
-      });
+    fetchBarriosResumen()
+      .then(setBarrios)
+      .catch((err) => setErrorRanking(err.message))
+      .finally(() => setLoadingRanking(false));
   }, [tipo]);
 
   // Reset página al cambiar orden

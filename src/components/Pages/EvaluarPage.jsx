@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import useCiudadesStore from '../../store/useCiudadesStore'
-import { fetchBarrios } from '../../hooks/useGeo'
+import { fetchBarriosResumen } from '../../hooks/useBarrios'
 import { fetchEvaluar } from '../../hooks/useStats'
 import { formatEuros } from '../../utils/formatters'
 
@@ -24,8 +24,10 @@ export default function EvaluarPage() {
     if (slug) {
       setLoadingBarrios(true)
       try {
-        const data = await fetchBarrios(slug)
+        const data = await fetchBarriosResumen(slug)
         setBarrios(data)
+      } catch {
+        setBarrios([]) // sin barrios se puede evaluar igualmente la ciudad
       } finally {
         setLoadingBarrios(false)
       }
@@ -60,9 +62,6 @@ export default function EvaluarPage() {
     por_encima: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', label: 'Por encima del mercado' },
   }
 
-  // Mostrar spinner si: hay ciudad seleccionada Y (está cargando O aún no hay barrios cargados)
-  const mostrarSpinnerBarrios = form.ciudad && (loadingBarrios || barrios.length === 0)
-
   return (
     <div className="max-w-xl mx-auto p-6">
       <h1 className="text-2xl font-bold text-gray-800 mb-1">Evaluar un precio</h1>
@@ -87,7 +86,7 @@ export default function EvaluarPage() {
         </div>
 
         {/* Barrio */}
-        {mostrarSpinnerBarrios && (
+        {loadingBarrios && (
           <div className="flex items-center gap-2 text-sm text-gray-400">
             <svg className="animate-spin h-4 w-4 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>

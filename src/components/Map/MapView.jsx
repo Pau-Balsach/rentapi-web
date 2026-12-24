@@ -2,30 +2,13 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
 import useCiudadesStore from '../../store/useCiudadesStore'
 import barriosData from '../../data/barrios-coords.json'
+import { fetchBarriosResumen } from '../../hooks/useBarrios'
 import CityMarker from './CityMarker'
 import BarrioMarker from './BarrioMarker'
 import CityPanel from '../Panel/CityPanel'
 import BarrioPanel from '../Panel/BarrioPanel'
 
 const ZOOM_BARRIOS = 11
-const CACHE_TTL = 1000 * 60 * 60 * 24 // 24 horas
-
-function leerCache(key) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return null
-    const { data, ts } = JSON.parse(raw)
-    if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem(key); return null }
-    return data
-  } catch { return null }
-}
-
-function escribirCache(key, data) {
-  try { localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })) } catch {}
-}
-
-const esSlugBasura = (slug) => /^[\d\-]+$/.test(slug) || slug === 's-n'
-
 const enViewport = (lat, lng, bounds) => {
   if (!bounds) return true
   return (
@@ -85,77 +68,30 @@ export default function MapView() {
   const [loadingBarrios, setLoadingBarrios] = useState(false)
   const [selectedBarrio, setSelectedBarrio] = useState(null)
 
-  const rankingBarriosCache = useRef(null)
   // Flag para evitar cargar barrios más de una vez
   const barriosCargados = useRef(false)
 
   // ── Carga todos los barrios una sola vez cuando se entra en modo barrios ───
   useEffect(() => {
-    // Limpiar barrios al salir del modo barrios
-    if (zoom < ZOOM_BARRIOS) {
-      return
-    }
-
-    // Si ya están cargados, no volver a cargar
-    if (barriosCargados.current) return
-
-    // Esperar a que las ciudades estén disponibles
-    if (ciudades.length === 0) return
+    if (zoom < ZOOM_BARRIOS || barriosCargados.current) return
 
     barriosCargados.current = true
     setLoadingBarrios(true)
 
-    async function cargarBarrios() {
-      try {
-        // Cargar TODAS las ciudades, sin filtrar por selectedCiudad
-        const barriosSinPrecio = ciudades.flatMap(ciudad => {
-          const coordsCiudad = barriosData[ciudad.slug] || {}
-          return Object.entries(coordsCiudad)
-            .filter(([slug]) => !esSlugBasura(slug))
-            .map(([slug, coords]) => ({
-              slug,
-              nombre: slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-              ciudadSlug: ciudad.slug,
-              lat: coords.lat,
-              lng: coords.lng,
-              precioMedio: null,
-            }))
-        })
-
-        let rankingData = rankingBarriosCache.current
-          ?? leerCache('ranking_barrios')
-        if (!rankingData) {
-          const res = await fetch('/api/stats/ranking?tipo=barrio&limite=400&orden=asc&v=2')
-          if (!res.ok) throw new Error('ranking barrios failed')
-          rankingData = await res.json()
-          escribirCache('ranking_barrios', rankingData)
-        }
-        rankingBarriosCache.current = rankingData
-
-        const ranking = rankingData.ranking ?? []
-        const precioMap = {}
-        ranking.forEach(item => {
-          if (item.zona) precioMap[item.zona.toLowerCase()] = item.precioMedioMes
-        })
-
-        const conPrecios = barriosSinPrecio
-          .map(barrio => ({
-            ...barrio,
-            precioMedio: precioMap[barrio.nombre?.toLowerCase()] ?? null
-          }))
-          .filter(b => b.precioMedio !== null)
-
-        setBarriosTodos(conPrecios)
-      } catch {
+    fetchBarriosResumen()
+      .then((barrios) => {
+        setBarriosTodos(
+          barrios.flatMap((b) => {
+            const coords = barriosData[b.ciudadSlug]?.[b.slug]
+            return coords ? [{ ...b, lat: coords.lat, lng: coords.lng }] : []
+          })
+        )
+      })
+      .catch(() => {
         barriosCargados.current = false // permitir reintento si falla
-        setBarriosTodos([])
-      } finally {
-        setLoadingBarrios(false)
-      }
-    }
-
-    cargarBarrios()
-  }, [zoom, ciudades])
+      })
+      .finally(() => setLoadingBarrios(false))
+  }, [zoom])
 
   // ── Filtrar por viewport ───────────────────────────────────────────────────
   const modoBarrios = zoom >= ZOOM_BARRIOS
