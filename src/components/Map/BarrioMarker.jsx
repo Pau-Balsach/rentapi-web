@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { precioAColor, formatPrecio } from '../../utils/colores'
 
-export default function BarrioMarker({ barrio, onClick, isSelected }) {
+function BarrioMarker({ barrio, onClick, isSelected }) {
   const map = useMap()
   const markerRef = useRef(null)
 
@@ -104,3 +104,5 @@ export default function BarrioMarker({ barrio, onClick, isSelected }) {
 
   return null
 }
+
+export default memo(BarrioMarker)

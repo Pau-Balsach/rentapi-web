@@ -1,13 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
-import useCiudadesStore from '../../store/useCiudadesStore'
 import { precioAColor, formatPrecio } from '../../utils/colores'
 
-export default function CityMarker({ ciudad, onCiudadClick }) {
+function CityMarker({ ciudad, onCiudadClick, isSelected }) {
   const map = useMap()
   const markerRef = useRef(null)
-  const { selectedCiudad } = useCiudadesStore()
 
   // Crea el marker una sola vez
   useEffect(() => {
@@ -69,7 +67,6 @@ export default function CityMarker({ ciudad, onCiudadClick }) {
     const marker = markerRef.current
     if (!marker) return
 
-    const isSelected = selectedCiudad?.slug === ciudad.slug
     const color = precioAColor(ciudad.precioMedio)
 
     const icon = L.divIcon({
@@ -101,7 +98,9 @@ export default function CityMarker({ ciudad, onCiudadClick }) {
     })
 
     marker.setIcon(icon)
-  }, [selectedCiudad])
+  }, [isSelected])
 
   return null
 }
+
+export default memo(CityMarker)

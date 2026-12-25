@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
 import useCiudadesStore from '../../store/useCiudadesStore'
-import barriosData from '../../data/barrios-coords.json'
 import { fetchBarriosResumen } from '../../hooks/useBarrios'
 import CityMarker from './CityMarker'
 import BarrioMarker from './BarrioMarker'
@@ -78,8 +77,9 @@ export default function MapView() {
     barriosCargados.current = true
     setLoadingBarrios(true)
 
-    fetchBarriosResumen()
-      .then((barrios) => {
+    // Las coordenadas pesan mucho: solo se descargan al entrar en modo barrios
+    Promise.all([fetchBarriosResumen(), import('../../data/barrios-coords.json')])
+      .then(([barrios, { default: barriosData }]) => {
         setBarriosTodos(
           barrios.flatMap((b) => {
             const coords = barriosData[b.ciudadSlug]?.[b.slug]
@@ -163,6 +163,7 @@ export default function MapView() {
           <CityMarker
             key={ciudad.slug}
             ciudad={ciudad}
+            isSelected={selectedCiudad?.slug === ciudad.slug}
             onCiudadClick={handleCiudadClick}
           />
         ))}
