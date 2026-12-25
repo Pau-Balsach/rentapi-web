@@ -48,7 +48,7 @@ rentapi-web/
 ├── public/               # Assets estáticos (favicon, icons)
 ├── src/
 │   ├── components/       # MapView, CityMarker, BarrioMarker, paneles...
-│   ├── hooks/            # useStats, useGeo, usePisos
+│   ├── hooks/            # useStats, useGeo, usePisos, useBarrios
 │   ├── store/            # Zustand (useCiudadesStore)
 │   └── pages/            # RankingPage, ...
 ├── vercel.json           # Configuración de rutas y proxy
@@ -59,10 +59,8 @@ rentapi-web/
 
 ## Cómo funciona el mapa
 
-El mapa carga datos en **dos fases** para evitar bloqueos:
-
-1. **Fase 1** — Renderiza los marcadores inmediatamente con coordenadas locales (precio pendiente)
-2. **Fase 2** — Obtiene los precios de la API en paralelo y actualiza los marcadores progresivamente
+- Al entrar se pide `/api/web/ciudades` una vez; lo comparten mapa, comparar, evaluar y ranking
+- Los barrios (`/api/web/barrios`) y sus coordenadas se descargan solo cuando hacen falta
 
 El nivel de zoom determina qué se muestra:
 - **Zoom < 11** → Marcadores de ciudades
@@ -75,6 +73,8 @@ El nivel de zoom determina qué se muestra:
 ```bash
 # Instalar dependencias
 npm install
+
+# Crea un fichero .env con tu clave: RENTAPI_KEY=tu_api_key
 
 # Arrancar en modo desarrollo
 npm run dev

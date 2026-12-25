@@ -23,10 +23,6 @@ export async function fetchComparar(slugs) {
   return fetchConCache(`/api/stats/comparar?zonas=${zonas}&tipo=ciudad`)
 }
 
-export async function fetchRanking() {
-  return fetchConCache('/api/stats/ranking?tipo=ciudad&limite=50')
-}
-
 export async function fetchEvaluar(params) {
   const query = new URLSearchParams(params).toString()
   const res = await fetch(`/api/stats/evaluar?${query}`)
