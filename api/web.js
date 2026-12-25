@@ -16,7 +16,7 @@ export default async function handler(req, res) {
 
     // Solo se cachean respuestas correctas: un error no debe quedarse 24 h en la CDN
     if (response.ok) {
-      res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=3600')
+      res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800')
     }
 
     res.status(response.status).json(data)
