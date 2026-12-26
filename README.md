@@ -6,14 +6,24 @@ Aplicación web que muestra estadísticas y precios de alquiler en Cataluña med
 
 ---
 
-## Ecosistema RentAPI
+## El proyecto RentAPI
 
-Este repositorio es el **frontend** del ecosistema. Los otros dos componentes son:
+```
+Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──► rentapi (API en Render)
+                    │                                            │        │
+                    └──── "procesa las alertas" ────────────────►│        ├──► rentapi-web
+                                                                 │        └──► rentapi-app
+                                                                 └── Expo Push ──► móvil
+```
 
-| Repositorio | Descripción |
+| Repositorio | Función |
 |---|---|
-| ⚙️ [rentapi](https://github.com/Pau-Balsach/rentapi) | API REST en Spring Boot que sirve los datos al frontend |
-| 🕷️ [rentapi-scraper](https://github.com/Pau-Balsach/rentapi-scrapper) | Scraper en Java que extrae los datos de Idealista y Habitaclia |
+| [rentapi-scrapper](https://github.com/Pau-Balsach/rentapi-scrapper) | Recoge los anuncios y los guarda en la base de datos (repositorio privado) |
+| [rentapi](https://github.com/Pau-Balsach/rentapi) | API REST: estadísticas, anuncios, alertas y notificaciones |
+| **rentapi-web** (este) | Web con mapa, comparador y ranking |
+| [rentapi-app](https://github.com/Pau-Balsach/rentapi-app) | App Android de alertas de precio (repositorio privado) |
+
+**Qué hace este repositorio:** es el escaparate público de los datos. Solo lee de la API, así que no modifica nada del resto del proyecto. Si la API está caída o el scraper deja de ejecutarse, la web se queda sin datos o con datos antiguos.
 
 ---
 
@@ -31,8 +41,9 @@ Este repositorio es el **frontend** del ecosistema. Los otros dos componentes so
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | React + Vite |
-| Mapa | Leaflet |
+| Frontend | React 19 + Vite, React Router |
+| Gráficos | Recharts |
+| Mapa | Leaflet (react-leaflet) |
 | Estilos | Tailwind CSS |
 | Estado | Zustand |
 | Despliegue | Vercel (Serverless Functions) |
@@ -44,16 +55,18 @@ Este repositorio es el **frontend** del ecosistema. Los otros dos componentes so
 
 ```
 rentapi-web/
-├── api/                  # Serverless functions (proxy hacia Render)
-├── public/               # Assets estáticos (favicon, icons)
+├── api/            # Funciones serverless: proxy a la API que añade la clave
 ├── src/
-│   ├── components/       # MapView, CityMarker, BarrioMarker, paneles...
-│   ├── hooks/            # useStats, useGeo, usePisos, useBarrios
-│   ├── store/            # Zustand (useCiudadesStore)
-│   └── pages/            # RankingPage, ...
-├── vercel.json           # Configuración de rutas y proxy
-└── vite.config.js        # Configuración de Vite
+│   ├── components/ # Map, Pages (comparar, evaluar, ranking) y Panel
+│   ├── data/       # Coordenadas de ciudades y barrios
+│   ├── hooks/      # useStats, useGeo, usePisos, useBarrios
+│   ├── store/      # Zustand
+│   └── utils/
+├── vercel.json
+└── vite.config.js
 ```
+
+La clave de la API (`RENTAPI_KEY`) vive en el servidor y nunca llega al navegador.
 
 ---
 
