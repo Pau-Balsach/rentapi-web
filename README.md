@@ -18,10 +18,10 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 
 | Repositorio | Función |
 |---|---|
-| [rentapi-scrapper](https://github.com/Pau-Balsach/rentapi-scrapper) | Recoge los anuncios y los guarda en la base de datos (repositorio privado) |
+| [rentapi-scrapper](https://github.com/Pau-Balsach/rentapi-scrapper) 🔒 (privado) | Recoge los anuncios y los guarda en la base de datos |
 | [rentapi](https://github.com/Pau-Balsach/rentapi) | API REST: estadísticas, anuncios, alertas y notificaciones |
 | **rentapi-web** (este) | Web con mapa, comparador y ranking |
-| [rentapi-app](https://github.com/Pau-Balsach/rentapi-app) | App Android de alertas de precio (repositorio privado) |
+| [rentapi-app](https://github.com/Pau-Balsach/rentapi-app) 🔒 (privado) | App Android de alertas de precio |
 
 **Qué hace este repositorio:** es el escaparate público de los datos. Solo lee de la API, así que no modifica nada del resto del proyecto. Si la API está caída o el scraper deja de ejecutarse, la web se queda sin datos o con datos antiguos.
 
