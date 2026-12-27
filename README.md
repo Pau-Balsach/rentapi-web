@@ -33,6 +33,9 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 - 📊 **Ranking de precios** ordenable por precio medio mensual y €/m²
 - 🎨 **Código de colores** por rangos de precio (verde → rojo)
 - 📍 **Paneles de detalle** al hacer clic en cualquier marcador
+- 💶 **Buscar por presupuesto**: en qué barrios hay pisos que puedes pagar
+- 🏷️ **Etiqueta de precio**: cuánto se aleja cada anuncio de la mediana de su barrio
+- 🕒 **Historial del anuncio**: desde cuándo se ve y cómo ha cambiado su precio
 - ⚡ **Carga progresiva** de datos para una experiencia fluida
 
 ---
@@ -57,7 +60,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 rentapi-web/
 ├── api/            # Funciones serverless: proxy a la API que añade la clave
 ├── src/
-│   ├── components/ # Map, Pages (comparar, evaluar, ranking) y Panel
+│   ├── components/ # Map, Pages (comparar, evaluar, ranking, presupuesto), Panel e Historial
 │   ├── data/       # Coordenadas de ciudades y barrios
 │   ├── hooks/      # useStats, useGeo, usePisos, useBarrios
 │   ├── store/      # Zustand
