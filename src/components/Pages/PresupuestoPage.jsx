@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { fetchBarrios } from '../../hooks/useGeo'
 import useCiudadesStore from '../../store/useCiudadesStore'
 import { formatEuros } from '../../utils/formatters'
 import Historial from '../Historial'
@@ -24,6 +25,29 @@ export default function PresupuestoPage() {
   const [busqueda, setBusqueda] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+
+  // Vacío = todos. Filtra lo que se muestra, sin tener que volver a buscar
+  const [elegidos, setElegidos] = useState([])
+  const [barrios, setBarrios] = useState([])
+
+  useEffect(() => {
+    setElegidos([])
+    setBarrios([])
+    if (!form.ciudad) return
+    let vigente = true // la respuesta de una ciudad anterior se ignora
+    fetchBarrios(form.ciudad)
+      .then((lista) => {
+        if (vigente) setBarrios(lista.filter((b) => !/^[\d-]+$/.test(b.slug) && b.slug !== 's-n')
+          .sort((a, b) => a.nombre.localeCompare(b.nombre)))
+      })
+      .catch(() => {}) // sin la lista se puede buscar igualmente
+    return () => { vigente = false }
+  }, [form.ciudad])
+
+  // Los resultados son de la ciudad que se buscó; el filtro solo aplica si sigue siendo la misma
+  const filtro = busqueda?.filtros.ciudad === form.ciudad ? elegidos : []
+  const visibles = (busqueda?.resultado.barrios ?? []).filter((b) => filtro.length === 0 || filtro.includes(b.slug))
+  const total = visibles.reduce((suma, b) => suma + b.anuncios, 0)
 
   const buscar = async (e) => {
     e.preventDefault()
@@ -57,6 +81,28 @@ export default function PresupuestoPage() {
               {ciudades.map((c) => <option key={c.slug} value={c.slug}>{c.nombre}</option>)}
             </select>
           </label>
+          {barrios.length > 0 && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Barrios <span className="text-gray-400 font-normal">(opcional)</span>
+                <select className={campo} value=""
+                  onChange={(e) => e.target.value && setElegidos([...elegidos, e.target.value])}>
+                  <option value="">{elegidos.length ? 'Añadir otro barrio' : 'Todos los barrios'}</option>
+                  {barrios.filter((b) => !elegidos.includes(b.slug))
+                    .map((b) => <option key={b.slug} value={b.slug}>{b.nombre}</option>)}
+                </select>
+              </label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {barrios.filter((b) => elegidos.includes(b.slug)).map((b) => (
+                  <button key={b.slug} type="button" aria-label={`Quitar ${b.nombre}`}
+                    onClick={() => setElegidos(elegidos.filter((s) => s !== b.slug))}
+                    className="px-3 py-1 rounded-full text-sm bg-blue-600 text-white">
+                    {b.nombre} ✕
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <label className="block text-sm font-medium text-gray-700">
             Precio máximo (€ al mes)
             <input className={campo} type="number" min="1" placeholder="ej: 1000" value={form.precioMax}
@@ -87,12 +133,12 @@ export default function PresupuestoPage() {
         {busqueda && (
           <div className="space-y-2">
             <p className="text-sm text-gray-500">
-              {busqueda.resultado.total === 0
+              {total === 0
                 ? 'No hay anuncios que encajen.'
-                : `${busqueda.resultado.total} anuncios en ${busqueda.resultado.barrios.length} barrios`}
+                : `${total} ${total === 1 ? 'anuncio' : 'anuncios'} en ${visibles.length} ${visibles.length === 1 ? 'barrio' : 'barrios'}`}
             </p>
-            {busqueda.resultado.barrios.map((b) => (
-              <Barrio key={b.slug} barrio={b} filtros={busqueda.filtros} />
+            {visibles.map((b) => (
+              <Barrio key={`${b.slug}-${new URLSearchParams(busqueda.filtros)}`} barrio={b} filtros={busqueda.filtros} />
             ))}
           </div>
         )}
