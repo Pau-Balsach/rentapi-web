@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import useCiudadesStore from '../../store/useCiudadesStore'
 import { formatEuros } from '../../utils/formatters'
+import Historial from '../Historial'
 
 const campo = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
 
@@ -144,6 +145,7 @@ function Barrio({ barrio, filtros }) {
               {a.url?.startsWith('https://') && (
                 <a href={a.url} target="_blank" rel="noreferrer" className="text-blue-600 font-medium">Abrir anuncio</a>
               )}
+              <Historial pisoId={a.pisoId} />
             </div>
           ))}
         </div>

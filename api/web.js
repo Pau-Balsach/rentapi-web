@@ -16,8 +16,8 @@ export default async function handler(req, res) {
 
     // Solo se cachean respuestas correctas: un error no debe quedarse 24 h en la CDN
     if (response.ok) {
-      // Las búsquedas por presupuesto muestran anuncios concretos: caducan antes
-      res.setHeader('Cache-Control', subpath.startsWith('presupuesto')
+      // Lo que muestra anuncios concretos caduca antes
+      res.setHeader('Cache-Control', /^(presupuesto|pisos)/.test(subpath)
         ? 's-maxage=3600'
         : 's-maxage=86400, stale-while-revalidate=604800')
     }

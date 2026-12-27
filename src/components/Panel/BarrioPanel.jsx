@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchStatsBarrio } from '../../hooks/useStats'
 import { fetchPisosBarrio } from '../../hooks/usePisos'
 import { formatEuros } from '../../utils/formatters'
+import Historial from '../Historial'
 
 export default function BarrioPanel({ barrio, ciudadSlug, onClose }) {
   const [stats, setStats] = useState(null)
@@ -164,6 +165,7 @@ function PisoCard({ piso }) {
           {etiquetaPrecio(piso.desviacionBarrio)}
         </p>
       )}
+      <Historial pisoId={piso.id} />
       {piso.fechaPublicacion && (
         <p className="text-xs text-gray-400">
           Publicado: {new Date(piso.fechaPublicacion).toLocaleDateString('es-ES')}
