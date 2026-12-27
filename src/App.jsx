@@ -5,6 +5,7 @@ import MapView from './components/Map/MapView'
 import ComparePage from './components/Pages/ComparePage'
 import EvaluarPage from './components/Pages/EvaluarPage'
 import RankingPage from './components/Pages/RankingPage'
+import PresupuestoPage from './components/Pages/PresupuestoPage'
 
 function Navbar() {
   const location = useLocation()
@@ -14,10 +15,11 @@ function Navbar() {
     { path: '/comparar', label: 'Comparar' },
     { path: '/evaluar', label: 'Evaluar precio' },
     { path: '/ranking', label: 'Ranking' },
+    { path: '/presupuesto', label: 'Presupuesto' },
   ]
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm h-12 flex items-center px-4 gap-6">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm h-12 flex items-center px-4 gap-6 overflow-x-auto whitespace-nowrap">
       <span className="font-black text-blue-600 text-lg mr-4">RentAPI</span>
       {links.map(link => (
         <Link
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="/comparar" element={<ComparePage />} />
           <Route path="/evaluar" element={<EvaluarPage />} />
           <Route path="/ranking" element={<RankingPage />} />
+          <Route path="/presupuesto" element={<PresupuestoPage />} />
         </Routes>
       </div>
     </div>
