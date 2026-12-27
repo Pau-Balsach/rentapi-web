@@ -127,6 +127,12 @@ function StatCard({ label, value, suffix }) {
   )
 }
 
+// Mismos márgenes que la API: ±5 % se considera en la media
+function etiquetaPrecio(d) {
+  if (Math.abs(d) <= 5) return 'En la media del barrio'
+  return `${Math.abs(d)} % por ${d < 0 ? 'debajo' : 'encima'} del barrio`
+}
+
 function PisoCard({ piso }) {
   return (
     <div className="bg-gray-50 rounded-lg p-3 space-y-1.5">
@@ -153,6 +159,11 @@ function PisoCard({ piso }) {
           <span>🐾 Mascotas</span>
         )}
       </div>
+      {piso.desviacionBarrio != null && (
+        <p className={`text-xs ${piso.desviacionBarrio < -5 ? 'text-green-700 font-bold' : 'text-gray-500'}`}>
+          {etiquetaPrecio(piso.desviacionBarrio)}
+        </p>
+      )}
       {piso.fechaPublicacion && (
         <p className="text-xs text-gray-400">
           Publicado: {new Date(piso.fechaPublicacion).toLocaleDateString('es-ES')}

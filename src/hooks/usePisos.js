@@ -6,8 +6,9 @@ export async function fetchPisosCiudad(ciudadSlug) {
   const res = await fetch(url)
   if (!res.ok) return []
   const data = await res.json()
-  cache.set(url, data)
-  return Array.isArray(data) ? data : (data.pisos ?? data.content ?? [])
+  const lista = Array.isArray(data) ? data : (data.pisos ?? data.content ?? [])
+  cache.set(url, lista)
+  return lista
 }
 
 export async function fetchPisosBarrio(ciudadSlug, barrioSlug) {
@@ -16,6 +17,7 @@ export async function fetchPisosBarrio(ciudadSlug, barrioSlug) {
   const res = await fetch(url)
   if (!res.ok) return []
   const data = await res.json()
-  cache.set(url, data)
-  return Array.isArray(data) ? data : (data.pisos ?? data.content ?? [])
+  const lista = Array.isArray(data) ? data : (data.pisos ?? data.content ?? [])
+  cache.set(url, lista)
+  return lista
 }
