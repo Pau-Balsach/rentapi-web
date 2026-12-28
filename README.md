@@ -21,7 +21,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 | [rentapi-scrapper](https://github.com/Pau-Balsach/rentapi-scrapper) 🔒 (privado) | Recoge los anuncios y los guarda en la base de datos |
 | [rentapi](https://github.com/Pau-Balsach/rentapi) | API REST: estadísticas, anuncios, alertas y notificaciones |
 | **rentapi-web** (este) | Web con mapa, comparador y ranking |
-| [rentapi-app](https://github.com/Pau-Balsach/rentapi-app) 🔒 (privado) | App Android de alertas de precio |
+| [rentapi-app](https://github.com/Pau-Balsach/rentapi-app) | App Android de alertas de precio |
 
 **Qué hace este repositorio:** es el escaparate público de los datos. Solo lee de la API, así que no modifica nada del resto del proyecto. Si la API está caída o el scraper deja de ejecutarse, la web se queda sin datos o con datos antiguos.
 
@@ -33,7 +33,7 @@ Portales ──► rentapi-scrapper ──► PostgreSQL (Supabase) ◄──►
 - 📊 **Ranking de precios** ordenable por precio medio mensual y €/m²
 - 🎨 **Código de colores** por rangos de precio (verde → rojo)
 - 📍 **Paneles de detalle** al hacer clic en cualquier marcador
-- 💶 **Buscar por presupuesto**: en qué barrios hay pisos que puedes pagar
+- 💶 **Buscar por presupuesto**: en qué barrios hay pisos que puedes pagar, con filtro por barrio
 - 🏷️ **Etiqueta de precio**: cuánto se aleja cada anuncio de la mediana de su barrio
 - 🕒 **Historial del anuncio**: desde cuándo se ve y cómo ha cambiado su precio
 - ⚡ **Carga progresiva** de datos para una experiencia fluida
